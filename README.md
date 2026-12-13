@@ -120,6 +120,4 @@ python engine/render.py <工程目录> --sheet 16     # 出关键帧拼图
 ## 许可与联系
 
 - 引擎、脚本和文档里的方法说明使用 [MIT 许可](LICENSE)。
-- `references/analysis.md`、`references/prompts.md` 里按成片填好的 brief，以及 `examples/stim_B`、`info_C`，字幕和画面设计来自他人的短片，版权属于原作者。这两段是学习对照，不要当成自己的作品发布。
-- 微信：`Yangdavee`（备注来意） · GitHub：[@HeyChengC](https://github.com/HeyChengC)
-- 友情链接：[LINUX DO](https://linux.do/)
+- `references/analysis.md`、`references/prompts.md` 里按成片填好的 brief，以及 `examples/stim_B`、`info_C`，字幕和画面设计
