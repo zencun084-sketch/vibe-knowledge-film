@@ -6,7 +6,7 @@
 <p>抖音上常见的 Vibe 知识大赏短片，用代码一帧一帧画出来。给一个选题或写好的文案，先看 30 秒样片，确认清楚再做全片。</p>
 
 <p>
-  <img src="https://img.shields.io/badge/worlds-%E5%A4%9C%E6%9B%B2%20C%20%C2%B7%20%E5%AF%93%E8%A8%80%20B-4338CA?style=flat-square" alt="Worlds C and B">
+  <img src="https://img.shields.io/badge/worlds-A%20atmosphere%20%C2%B7%20B%20%E5%AF%93%E8%A8%80%20%C2%B7%20C%20%E5%A4%9C%E6%9B%B2-4338CA?style=flat-square" alt="A atmosphere · B 寓言 · C 夜曲">
   <img src="https://img.shields.io/badge/engine-Canvas%20%2B%20Chrome%20%2B%20FFmpeg-16181D?style=flat-square" alt="Canvas Engine">
   <img src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex-4B505C?style=flat-square" alt="Agents">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6B7280?style=flat-square" alt="MIT License"></a>
@@ -14,7 +14,7 @@
 
 <p>
   <a href="#样片">样片</a> ·
-  <a href="#两种画风">两种画风</a> ·
+  <a href="#可选画风">可选画风</a> ·
   <a href="#怎么工作">怎么工作</a> ·
   <a href="#安装">安装</a> ·
   <a href="#使用">使用</a> ·
@@ -26,7 +26,7 @@
 
 ---
 
-你一定见过这种视频，最近抖音上很多，看完挺有收获。我拆了市面上几条爆款，总结出两种常用的画风，做成这个 skill。
+技能支持 A「atmosphere」、B「寓言」和 C「夜曲」三种画风。
 
 原理不复杂：用 Canvas 和 JavaScript 把每一帧画出来，驱动本机浏览器一帧一帧截图，压成视频，再混上声音。字体全用开源的。说白了，就是用代码做这样一条片子。
 
@@ -50,10 +50,11 @@
 
 ---
 
-## 两种画风
+## 可选画风
 
 | 代号 | 名字 | 适合讲什么 | 画面特点 |
 | :---: | :--- | :--- | :--- |
+| **`A`** | **[atmosphere](references/worlds.md#a-atmosphere)** | 感官、物件变化、历史和地理叙事 | 用场景内的局部光源照亮主体，以真实材质或纸面纹理表现环境，单行宋体字幕随镜头出现 |
 | **`C`** | **夜曲** | 底层、难懂的知识（科学原理、机制） | 深色空间、连续缩放的摄影机、图形和点阵把抽象关系演出来 |
 | **`B`** | **寓言** | 心理、行为这类逻辑 | 三层视差的插画舞台，角色用色块拼出来，把实验和故事直接演给观众看 |
 
@@ -63,7 +64,7 @@
 
 直接把写好的文案或者一个选题丢给它。内容确认之后再动画面：
 
-1. 按题目挑「夜曲」或「寓言」，写字幕稿，排分镜表。
+1. 按题目挑「atmosphere」「寓言」或「夜曲」，写字幕稿，排分镜表。
 2. 建一套代码工程，先给你一段 30 秒左右的样片和关键帧拼图。
 3. 你确认画风和节奏没问题，再接着做全片。
 4. 音效按画面事件自动配好，BGM 可以按需要自己加。
@@ -77,7 +78,7 @@
 手动装（另外需要本机已安装的 **Google Chrome** 和 **ffmpeg**）：
 
 ```bash
-git clone https://github.com/HeyChengC/vibe-knowledge-film.git ~/.claude/skills/vibe-knowledge-film
+git clone https://github.com/zencun084-sketch/vibe-knowledge-film.git ~/.claude/skills/vibe-knowledge-film
 cd ~/.claude/skills/vibe-knowledge-film
 pip install -r requirements.txt
 python -m playwright install
@@ -95,7 +96,7 @@ python engine/get_fonts.py
 手动建工程和预览（建在你自己的项目目录里，不要建在这个 skill 目录里）：
 
 ```bash
-python scripts/new_film.py <工程目录> --world C   # --world 用 C（夜曲）或 B（寓言）
+python scripts/new_film.py <工程目录> --world A   # A atmosphere、B 寓言、C 夜曲
 python engine/render.py <工程目录> --serve        # 浏览器预览
 python engine/render.py <工程目录> --sheet 16     # 出关键帧拼图
 ```
@@ -111,7 +112,7 @@ python engine/render.py <工程目录> --sheet 16     # 出关键帧拼图
 | [`SKILL.md`](SKILL.md) | 交给 Agent 的完整流程 |
 | [`engine/`](engine/) | Canvas 引擎（`vk.js`、`vk-kit.js`）、渲染脚本（`render.py`）、音效（`audio.py`）和下字体（`get_fonts.py`） |
 | [`scripts/new_film.py`](scripts/new_film.py) | 建新片空工程 |
-| [`references/`](references/) | 视觉语法、可视化原则、双画风说明、分镜和引擎文档 |
+| [`references/`](references/) | 视觉语法、可视化原则、画风规范、分镜和引擎文档 |
 | [`examples/`](examples/) | 两段自己题目的样片（`fold_C`、`pigeon_B`）、两段学习对照（`info_C`、`stim_B`）和组件货架图 |
 
 ---
