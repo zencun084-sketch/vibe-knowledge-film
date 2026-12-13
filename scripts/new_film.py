@@ -1,16 +1,11 @@
 # -*- coding: utf-8 -*-
-"""建一个新片工程：
-  python new_film.py <工程目录> --world C|B [--force]
-C 夜曲（抽象概念、看不见的机制）· B 寓言（心理和行为机制）。怎么选见 references/worlds.md。
-
-工程里是 index.html 和一份只能跑起来的 film.js 骨架——里面一行画面都没有。
-文案不同，屏上的东西就不同，代码也不同：每一镜照 storyboard.md 现写，不要从别的片子里搬画面。
-引擎留在 skill 目录里，由 engine/render.py 挂载。"""
 import shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WORLD = {   # 外观名、theme、字幕样式、色板、这套外观的常驻元素（都在 vk-kit.js，用法见 references/engine.md）
+USAGE = "用法：python new_film.py <工程目录> --world A|B|C [--force]\nA atmosphere · B 寓言 · C 夜曲。规格见 references/worlds.md。"
+WORLD = {   # 外观名、theme、字幕样式、色板、画面元素
+    "A": ("A atmosphere", "atmosphere", "atmosphere", "atmosphere", "场景画进 fr.look.under，沿用场景构图绘制片名，年份和地点随镜头出现"),
     "B": ("B 寓言", "flat", "flat", "flat", "仪表 K.gauge、片名卡 K.titleGilt；场景自己画进 fr.look.under"),
     "C": ("C 夜曲", "night", "night", "night", "章节标 K.chapterMark、片名卡 K.titleNight；字幕带一行英文（en）"),
 }
@@ -18,7 +13,7 @@ SKELETON = """/* ★ 片名 · {name}
  * 这是骨架，一行画面都没有。每一镜照 storyboard.md 现写——文案不同，屏上的东西就不同。
  * 每个场景的函数头上先写一行：这是什么（日常的词）/ 它在干什么（一个动词）/ 观众明白了什么。
  * 事实和出处、哪些是示意，写在这段注释里。
- * 这套外观的常驻元素：{standing}。规格见 references/worlds.md。 */
+ * 这套外观的画面元素：{standing}。规格见 references/worlds.md。 */
 (function () {{
 'use strict';
 const {{ W, H, clamp, lerp, seg, smooth, ss, E, fade, hash, rng, rgba, mix }} = VK;
@@ -45,9 +40,9 @@ VK.film({{
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) < 1 or a[0].startswith("-"): sys.exit(__doc__)
+    if len(a) < 1 or a[0].startswith("-"): sys.exit(USAGE)
     proj = Path(a[0]).resolve(); world = (a[a.index("--world") + 1] if "--world" in a else "C").upper()
-    if world not in WORLD: sys.exit("--world 只能是 C 或 B")
+    if world not in WORLD: sys.exit("--world 只能是 A、B 或 C")
     proj.mkdir(parents=True, exist_ok=True)
     film = proj / "film.js"
     if film.exists() and "--force" not in a: sys.exit(f"{film} 已经存在。要覆盖加 --force")
