@@ -5,7 +5,7 @@
 
 ```
 engine/
-  vk.js        核心：时间助手、Frame（画线画字画光）、三套底、出帧（辉光 + 颗粒）
+  vk.js        核心：时间助手、Frame（画线画字画光）、背景、出帧（辉光 + 颗粒）
   vk-kit.js    每条片都用的件：字幕、片名卡、年份栏、章节标、仪表、骰子、闪、暗一下……
   index.html   页面模板（new_film.py 会拷进工程）
   render.py    逐帧截图 → ffmpeg；也负责静帧、拼图、事件表、预览
@@ -16,12 +16,12 @@ engine/
 
 工程目录里只有 `index.html` 和 `film.js`。引擎由 `render.py` 内置的小服务器挂在 `/engine/` 下。
 
-可选的外观是两套：`night`（C 夜曲）和 `flat`（B 寓言）。下面出现的 `gilt`（鎏金）和它的年份栏、金字卡还在引擎里——寓言的片名卡和货架图在用——但不再作为一套可选外观。
+可选外观为 `atmosphere`（A atmosphere）、`flat`（B 寓言）和 `night`（C 夜曲）。引擎也提供 `gilt`（鎏金暗场）的年份栏和金字卡，供旧工程和寓言片名卡使用。
 
 ## 命令
 
 ```bash
-python scripts/new_film.py <工程目录> --world C|B     # 建工程：index.html + 一份没有画面的 film.js 骨架
+python scripts/new_film.py <工程目录> --world A          # A atmosphere、B 寓言、C 夜曲
 python engine/render.py <工程> --serve                  # 预览 http://127.0.0.1:8765/?play
 python engine/render.py <工程> --stills 2.5 8.5 21      # 截几帧 → review/
 python engine/render.py <工程> --sheet 16               # 全片均匀 16 帧拼一张 → review/sheet.jpg
@@ -159,7 +159,7 @@ function urn(fr, t) {
 
 | 键 | 是什么 | 用在哪 |
 |---|---|---|
-| `serifh` `serif` `serifm` `serifr` `serifl` `serifx` | 宋体 900 / 700 / 500 / 400 / 300 / 200 | A 的字幕用 `serif`，金字片名用 `serifh`；C 的大字用 `serifl`，字幕用 `serifr` |
+| `serifh` `serif` `serifm` `serifr` `serifl` `serifx` | 宋体 900 / 700 / 500 / 400 / 300 / 200 | A 字幕用 `serifm`，金字卡用 `serifh`，C 大字用 `serifl`，C 字幕用 `serifr` |
 | `sansh` `sans` `sansm` `sansr` | 黑体 900 / 700 / 500 / 400 | B 的字幕和标注 |
 | `latin` `latinl` `latinm` `latini` `latinim` | Cormorant Garamond 常规 / 细 / 半粗 / 斜体 / 斜体中粗 | 数字、外文题名、公式 |
 | `lora` | Lora 斜体 | C 的英文字幕 |
@@ -176,9 +176,9 @@ function urn(fr, t) {
 
 | | |
 |---|---|
-| `fr.look.bg` | `'gilt'` `'night'` `'flat'`，默认是 `film({ theme })` |
-| `fr.look.bgo` | 底的参数。gilt：`warm`（0 冷蓝…1 暖棕）`pool`（上方光池）`floor`（脚下暖光）`horizon`（桌面地平线）`dust`；night：`core`（中央深蓝）`stars`（星点密度）`tint`；flat：`color` |
-| `fr.look.bloom` | 辉光强度。默认 night 1、gilt 0.34、flat 0.12 |
+| `fr.look.bg` | `'atmosphere'` `'gilt'` `'night'` `'flat'`，默认是 `film({ theme })` |
+| `fr.look.bgo` | atmosphere 用 `color`（底色）和 `tint`（柔光颜色）。gilt 用 `warm`（0 冷蓝…1 暖棕）、`pool`（上方光池）、`floor`（脚下暖光）、`horizon`（桌面地平线）、`dust`。night 用 `core`（中央深蓝）、`stars`（星点密度）、`tint`。flat 用 `color` |
+| `fr.look.bloom` | 辉光强度。默认 atmosphere 0.08、night 1、gilt 0.34、flat 0.12 |
 | `fr.look.grain` | 胶片颗粒，默认 0.05 |
 | `fr.look.under(ctx, t)` | 画在底之上、内容之下 |
 | `fr.look.post(ctx, t)` | 出帧后的全幅效果。一般不直接写，用下面这几个件 |
@@ -188,7 +188,7 @@ function urn(fr, t) {
 
 ## 件：`VKit`
 
-**字幕** `K.subs(fr, t, list, 'gilt' | 'flat' | 'night')`
+**字幕** `K.subs(fr, t, list, 'atmosphere' | 'gilt' | 'flat' | 'night')`
 
 ```js
 { a: 3.45, b: 6.5, zh: '运气，能被{计算}吗?', big: 1 }        // {词} 金色，{!词} 红色；big: 1 放大，2 再大
@@ -197,7 +197,7 @@ function urn(fr, t) {
 ```
 `a` 是第一个字开始出现的时刻，`b` 是完全消失的时刻。相邻两句之间留 0.15–0.3 秒空。位置和字号见 `worlds.md`，改默认值改 `K.SUB`。
 
-**A 的年份栏** `K.hudYear(fr, t, chapters, end)`
+**鎏金暗场的年份栏** `K.hudYear(fr, t, chapters, end)`
 
 ```js
 { t: 17.0, year: '1494', place: '威尼斯 · 帕乔利',
@@ -213,7 +213,8 @@ function urn(fr, t) {
 
 **片名卡**
 
-- `K.titleGilt(fr, lt, { la, zh, tag, motif(fr, lt, a), a, cy, size, track, rays, tagDy })`：A / B 的金字卡。`lt` 是片名卡的本地时间，0 = 闪白最亮的那一刻。
+- A 的题字用 `fr.text` 画在片中的场景里，使用同一镜的光线和构图。
+- `K.titleGilt(fr, lt, { la, zh, tag, motif(fr, lt, a), a, cy, size, track, rays, tagDy })` 是鎏金暗场和寓言的金字卡。`lt` 是片名卡的本地时间，0 = 闪白最亮的那一刻。
   `motif` 画片名下面的母题图形；没有母题图形时把 `tagDy` 设成 212 让副题靠上。
 - `K.titleNight(fr, lt, { zh, sub, en, a, cy, lineY, size, track })`：C 的点阵成字。lt 0 = 闪亮那一帧，约 3.3 秒聚拢完，4.6 秒出副题。
 - `K.dustText(fr, str, cx, cy, 文字选项, k, t)`：单独用"点聚成字"，k 0…1。
@@ -222,7 +223,7 @@ function urn(fr, t) {
 
 | | |
 |---|---|
-| `K.flash(fr, t, t0, { rise, fall, color, edge, peak })` | 闪。A 进片名：`{ rise: .3, fall: .4 }`；C：默认（一帧到顶，0.35 秒落回） |
+| `K.flash(fr, t, t0, { rise, fall, color, edge, peak })` | 闪光。鎏金片名用 `{ rise: .3, fall: .4 }`；C 用默认值（一帧到顶，0.35 秒落回） |
 | `K.ripple(fr, t, t0, cx, cy, { r0, r1, dur, color })` | 一圈扩散的细环。和 `flash`、`hush` 一起用，就是"定理落地" |
 | `K.noiseOverlay(fr, k)` | 全幅噪点 |
 
@@ -237,7 +238,7 @@ function urn(fr, t) {
 | `K.dieFace(fr, cx, cy, 半宽, 点数, { a, fill })` | 平面的骰面小图标 |
 | `K.numberLine(fr, x0, x1, y, { lo, hi, ticks, k, a })` | 数轴，返回 `X(v)` 把数值换成横坐标 |
 | `K.bellPts(x0, x1, yBase, 高)` | 钟形曲线的点列，交给 `fr.poly` |
-| `K.PAL.gilt / flat / night` | 三套色板 |
+| `K.PAL.atmosphere / gilt / flat / night` | 色板 |
 
 货架就这么大。每条片各自的装置（陶瓮、信封、表格、DNA）在自己的 `film.js` 里用 `fr` 现画——
 一个装置通常 20–40 行。画之前先翻 `examples/` 里有没有相近的。
@@ -246,11 +247,11 @@ function urn(fr, t) {
 
 - **字幕区被占。** 纵向 80%–95% 只属于字幕。装置的最低点不要低于 y=840。
 - **相邻两站硬切。** `if (t < 17) a(); else b();` 会切。让两个时间窗重叠半秒，各自乘 `ss` 淡入淡出。
-- **辉光过曝。** 见上。A 的实物（骰子、金币、骨头）本身颜色要压暗一档，否则加上辉光会发白。
+- **辉光过曝。** 有纹理的实物放在 `fr.look.under`，让光晕集中在受光的边缘和反光处。
 - **大块的实心东西。** 细胞、身体、场景这类有体积的东西，画进 `fr.look.under = ctx => { … }`：它在底之上、内容之下，不参加辉光。`ctx` 是原生的 2D 上下文。写法见 `examples/fold_C/film.js` 的 `heroCell`。
 - **推拉镜头。** 跨好几个数量级的推近、拉远，缩放要在对数空间里插值（`exp(lerp(ln s0, ln s1, k))`），焦点按 `1/s` 插值，否则会先平移再猛冲。自己把点换算到屏幕坐标，不要用 canvas 的缩放——线宽和字号才不会跟着变。见 `fold_C` 的 `camAt`。
 - **老式数字。** Cormorant 默认是高低不齐的老式数字；页面模板已经打开等高数字（`lnum`），自己换字体时记得。
 - **半透明叠半透明。** 线框、粒子堆用 `add: true`；实体叠实体用 `fr.layer` 整组淡。
 - **一帧画太多。** 上千个粒子用 `fr.x.fillRect`，别每个都开 `shadowBlur` 或 `blur`。慢的预处理（取样字形、算模拟）放在载入时，缓存起来。
-- **文字太长。** 定稿前 `fr.measure` 量最长的字幕：A 不超过 1300px，C 中文不超过 1400px。
+- **文字太长。** 定稿前用 `fr.measure` 量最长的字幕。A 和 C 中文分别控制在 1300px 和 1400px 以内。
 - **时间写死在好几处。** 每站开头定一个本地时间 `const lt = t - 17`，站内全用 `lt`；整站挪动时只改一个数。
