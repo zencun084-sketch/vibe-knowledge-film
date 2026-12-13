@@ -175,9 +175,18 @@ class Frame {
   }
 }
 
-/* ---------- 底：三套世界 ---------- */
+/* ---------- 底 ---------- */
 const BG = {
-  /* A 鎏金暗场：o.warm 0..1（1 = 暖棕，0 = 冷蓝黑）；o.floor 地面暖光 0..1；o.pool 上方光池 0..1 */
+  /* A atmosphere：场景自己画在 fr.look.under，默认底只给暗部和柔光。 */
+  atmosphere(x, t, o = {}) {
+    x.fillStyle = o.color || '#101923'; x.fillRect(0, 0, W, H);
+    const tint = o.tint || '#435869';
+    const light = x.createRadialGradient(W * .5, H * .43, 0, W * .5, H * .43, W * .55);
+    light.addColorStop(0, rgba(tint, .38)); light.addColorStop(1, rgba(tint, 0));
+    x.fillStyle = light; x.fillRect(0, 0, W, H);
+    vignette(x, .45);
+  },
+  /* 鎏金暗场：o.warm 0..1（1 = 暖棕，0 = 冷蓝黑）；o.floor 地面暖光 0..1；o.pool 上方光池 0..1 */
   gilt(x, t, o = {}) {
     const warm = o.warm == null ? 1 : o.warm, base = mix('#030306', '#070401', warm), mid = mix('#10131C', '#271B10', warm);
     x.fillStyle = base; x.fillRect(0, 0, W, H);
@@ -248,7 +257,7 @@ function film(spec) {
   function seek(t) {
     t = Math.max(0, Math.min(spec.dur, t)); fr.t = t; fr.frame = Math.round(t * fps);
     const L = F.L, lx = L.getContext('2d'); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); fr.x = lx;
-    const look = { bg: fr.theme, bgo: {}, bloom: spec.bloom == null ? ({ gilt: .34, flat: .12 }[fr.theme] || 1) : spec.bloom, grain: spec.grain == null ? .05 : spec.grain, post: null };   // 辉光：夜空全开，鎏金三成（实物不能发白），插画基本不要
+    const look = { bg: fr.theme, bgo: {}, bloom: spec.bloom ?? ({ atmosphere: .08, gilt: .34, flat: .12 }[fr.theme] ?? 1), grain: spec.grain ?? .05, post: null };
     fr.look = look;
     spec.draw(fr, t);                                   // 场景可以改 fr.look（换底、调辉光）
     out.setTransform(1, 0, 0, 1, 0, 0); out.globalCompositeOperation = 'source-over'; out.globalAlpha = 1; out.filter = 'none';

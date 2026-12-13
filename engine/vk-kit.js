@@ -1,12 +1,13 @@
 /* vk-kit.js — 贯穿全片的"语法件"：字幕、片名卡、年份 HUD、章节标、骰子、点阵成字、数轴。
  * 货架，不是清单：只有这些是每条片都会出现的；每章的道具（陶瓮、针、信封……）在各自的 film.js 里现画。
- * 三套世界：gilt = A 鎏金暗场，flat = B 扁平插画，night = C 夜曲。 */
+ * atmosphere = A atmosphere，flat = B 寓言，night = C 夜曲，gilt = 鎏金暗场。 */
 (function (G) {
 'use strict';
 const { W, H, clamp, lerp, seg, smooth, ss, E, fade, hash, rng, rgba, mix } = G.VK;
 
-/* 调色板：数值量自参考片 */
+/* 调色板 */
 const PAL = {
+  atmosphere: { ink: '#F1E9DC', gold: '#F2CC80', red: '#ED8969', cool: '#8FBAC6', shade: '#101923', warm: '#423025' },
   gilt:  { ink: '#E8E3D9', gold: '#DDBD74', goldHi: '#F4E0B7', goldLo: '#B98A3E', red: '#D9583C', seal: '#C94027', dim: '#C4BBB1', mute: '#94908B', faint: '#5D5D5F', ivory: '#F1E8D6' },
   flat:  { ink: '#FFFAEB', gold: '#EEC672', goldHi: '#FCE7C2', goldLo: '#CFA55E', red: '#FC593F', dim: '#D8CFBF', mute: '#A89F90', paper: '#D4CABA' },
   night: { ink: '#F8F9F8', sub: '#D9D9D8', en: '#86898C', label: '#879399', gold: '#F8D893', goldLo: '#B09973', ice: '#64E3F6', iceHi: '#94FDFF', iceLo: '#508FA6', rose: '#E84B75', crimson: '#CF3655', deep: '#A21224', violet: '#8477D0' },
@@ -14,9 +15,10 @@ const PAL = {
 
 /* ---------- 字幕 ----------
  * 一条：{ a, b, zh, en?, big?, tone? }；zh 里 {词} = 金色关键词，{!词} = 红色关键词。
- * gilt：逐字"模糊→清晰"，约 0.085s/字；flat：逐字亮起，不虚；night：整行淡入，英文晚 0.18s。 */
+ * atmosphere：快速逐字淡入；gilt：逐字由虚变实；flat：逐字亮起；night：整行淡入，英文晚 0.18s。 */
 function parseMark(s) { const out = []; let tone = null, i = 0; const cs = Array.from(s); while (i < cs.length) { const c = cs[i]; if (c === '{') { tone = 'gold'; if (cs[i + 1] === '!') { tone = 'red'; i++; } } else if (c === '}') tone = null; else out.push({ ch: c, tone }); i++; } return out; }
 const SUB = {
+  atmosphere: { font: 'serifm', size: 46, big: 58, huge: 68, track: .045, y: 956, stagger: .025, rise: .18, shadow: .78 },
   gilt:  { font: 'serif', size: 54, big: 74, huge: 94, track: .11, y: 915, stagger: .085, rise: .34, shadow: .6 },
   flat:  { font: 'sans',  size: 48, big: 56, huge: 64, track: .07, y: 966, stagger: .07,  rise: .16, shadow: .75 },
   night: { font: 'serifr', size: 41, big: 46, huge: 52, track: .12, y: 939, enY: 995, enSize: 29 },
@@ -42,7 +44,7 @@ function subs(fr, t, list, style) {
   }
 }
 
-/* ---------- A：年份里程表 + 地点·人物 + 出处 + 朱印 ----------
+/* ---------- 鎏金暗场：年份里程表 + 地点·人物 + 出处 + 朱印 ----------
  * chapters: [{ t, year:'1494', approx?, place:'威尼斯 · 帕乔利', src?:{ la, zh, by } }]，按 t 升序；end = HUD 整体退场时刻 */
 function odometer(fr, x, y, from, to, k, o) {
   const size = o.size, dw = size * .52, cx = fr.x; to = String(to); from = String(from || '').padStart(to.length, '0');
@@ -103,7 +105,7 @@ function chapterMark(fr, t, marks, end = 1e9) {
   fr.line(101, 110, 101 + 250 * ss(t, m.t, m.t + 1), 110, { w: 1, color: '#8FA3B5', a: .22 * k, cap: 'butt' });
 }
 
-/* ---------- A / B：金字片名卡 ----------
+/* ---------- 鎏金暗场和寓言的金字片名卡 ----------
  * lt = 片名卡本地时间（0 = 闪白峰值）。o: { la 外文行, zh 片名, tag 副题, motif(fr, lt, a) 片名下方那个"母题图形", a, cy, size, track, rays, specks, tagDy } */
 function rays(fr, cx, cy, lt, a, n = 56, color = '#E7C477') {
   const x = fr.x; x.save(); x.globalCompositeOperation = 'lighter'; x.translate(cx, cy); x.rotate(lt * .012);
@@ -229,7 +231,7 @@ function dieFace(fr, cx, cy, s, val, o = {}) {
   for (const [pu, pv] of PIPS[val]) fr.circle(cx + pu * s * 1.05, cy + pv * s * 1.05, val === 1 ? s * .24 : s * .15, { fill: val === 1 ? '#B5301F' : '#2A211B', a });
 }
 
-/* ---------- 回纹边（A 的古代章节用） ---------- */
+/* ---------- 鎏金暗场的回纹边 ---------- */
 function meander(fr, y, a, color = '#8A6C3A') {
   const x = fr.x, u = 13; x.save(); x.globalAlpha *= a; x.strokeStyle = rgba(color, .55); x.lineWidth = 1.3; x.beginPath();
   for (let px = 60; px < W - 60; px += u * 2) { x.moveTo(px, y + u); x.lineTo(px, y); x.lineTo(px + u * 1.5, y); x.lineTo(px + u * 1.5, y + u * .75); x.lineTo(px + u * .5, y + u * .75); x.lineTo(px + u * .5, y + u * .35); x.lineTo(px + u, y + u * .35); }
